@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Mr Kimia - Tabel Periodik Interaktif</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      padding: 16px 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+
+    .brand h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      padding: 9px 14px 9px 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      width: 240px;
+      outline: none;
+      background: var(--surface-2);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      background: #fff;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .toggle-round {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-round input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* Calculator Dashboard */
+    .calc-panel {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .calc-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+
+    .formula-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .formula-header h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .examples span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .chip-btn {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .formula-input-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      margin-bottom: 10px;
+    }
+
+    .formula-input-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    #formulaInput {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'Segoe UI', sans-serif;
+      transition: border-color 0.2s;
+    }
+
+    #formulaInput:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-bg);
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Keypad for parentheses, dot & numbers */
+    .keypad {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .keypad-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .key-btn {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .key-btn:hover {
+      background: #e2e8f0;
+      transform: translateY(-1px);
+    }
+
+    .formatted-preview {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .formula-pretty {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      word-break: break-word;
+    }
+
+    .mr-result-box {
+      text-align: right;
+    }
+
+    .mr-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #1e40af;
+      letter-spacing: 0.05em;
+    }
+
+    .mr-value {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .mr-unit {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .status-msg {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    .status-warn { color: #b45309; }
+    .status-err { color: var(--danger); }
+
+    /* Breakdown Card */
+    .breakdown-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .element-detail-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+    }
+
+    .detail-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .detail-badge .num { font-size: 0.65rem; line-height: 1; }
+    .detail-badge .sym { font-size: 1.25rem; line-height: 1.15; }
+
+    .detail-info h3 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .detail-info p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .breakdown-table-wrap {
+      max-height: 170px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    table.breakdown {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    table.breakdown th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    table.breakdown td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    table.breakdown tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-breakdown {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 24px 12px;
+      font-size: 0.86rem;
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: var(--shadow);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .legend-item:hover {
+      transform: translateY(-1px);
+    }
+
+    .legend-item.inactive {
+      opacity: 0.45;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Periodic Table Grid */
+    .ptable-wrapper {
+      background: var(--surface);
+      padding: 18px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+      overflow-x: auto;
+    }
+
+    .ptable {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(60px, 1fr));
+      grid-template-rows: repeat(7, auto) 14px repeat(2, auto);
+      gap: 5px;
+      min-width: 1140px;
+    }
+
+    .el-cell {
+      position: relative;
+      border-radius: 8px;
+      padding: 5px 5px 4px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 68px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease;
+      user-select: none;
+      text-align: left;
+    }
+
+    .el-cell:hover {
+      transform: scale(1.08);
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    }
+
+    .el-cell:active {
+      transform: scale(0.97);
+    }
+
+    .el-cell.dimmed {
+      opacity: 0.22;
+    }
+
+    .el-cell.highlighted {
+      box-shadow: 0 0 0 3px var(--primary), 0 6px 16px rgba(37, 99, 235, 0.25);
+      z-index: 10;
+    }
+
+    .el-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .el-num {
+      font-weight: 800;
+    }
+
+    .el-mass {
+      font-weight: 600;
+      opacity: 0.85;
+      font-size: 0.6rem;
+    }
+
+    .el-sym {
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 2px 0 1px;
+    }
+
+    .el-name {
+      font-size: 0.58rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.92;
+      line-height: 1.15;
+    }
+
+    .el-count-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+      border: 2px solid #fff;
+    }
+
+    .series-placeholder {
+      border-radius: 8px;
+      border: 1.5px dashed #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 4px;
+    }
+
+    .series-label {
+      grid-column: 1 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Category Colors */
+    .cat-nonlogam { background: #dcfce7; border-color: #86efac; color: #14532d; }
+    .cat-gas-mulia { background: #f3e8ff; border-color: #d8b4fe; color: #581c87; }
+    .cat-alkali { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
+    .cat-alkali-tanah { background: #ffedd5; border-color: #fdba74; color: #7c2d12; }
+    .cat-metaloid { background: #ccfbf1; border-color: #5eead4; color: #134e4a; }
+    .cat-halogen { background: #fef9c3; border-color: #fde047; color: #713f12; }
+    .cat-logam-transisi { background: #dbeafe; border-color: #93c5fd; color: #1e3a8a; }
+    .cat-pascatransisi { background: #e0e7ff; border-color: #a5b4fc; color: #312e81; }
+    .cat-lantanida { background: #fce7f3; border-color: #f9a8d4; color: #831843; }
+    .cat-aktinida { background: #ffe4e6; border-color: #fda4af; color: #881337; }
+    .cat-tak-diketahui { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>⚗️ Kalkulator Mr Kimia</h1>
+        <p>Klik unsur pada tabel periodik untuk menyusun rumus senyawa & menghitung Massa Molekul Relatif (Mr) secara otomatis.</p>
+      </div>
+      <div class="controls-top">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Cari unsur (cth: Emas, Au, 79)..." />
+        </div>
+        <label class="toggle-round" title="Gunakan pembulatan Ar standar pelajaran SMA (mis. H=1, C=12, O=16, Cl=35.5)">
+          <input type="checkbox" id="roundToggle" />
+          <span>Bulatkan Ar (SMA)</span>
+        </label>
+      </div>
+    </header>
+
+    <section class="calc-panel">
+      <!-- Formula & Result -->
+      <div class="card">
+        <div class="formula-header">
+          <h2>Penyusun Rumus Kimia</h2>
+          <div class="examples">
+            <span>Contoh:</span>
+            <button class="chip-btn" data-formula="H2O">H₂O</button>
+            <button class="chip-btn" data-formula="NaCl">NaCl</button>
+            <button class="chip-btn" data-formula="H2SO4">H₂SO₄</button>
+            <button class="chip-btn" data-formula="Ca(OH)2">Ca(OH)₂</button>
+            <button class="chip-btn" data-formula="Al2(SO4)3">Al₂(SO₄)₃</button>
+            <button class="chip-btn" data-formula="C6H12O6">C₆H₁₂O₆</button>
+            <button class="chip-btn" data-formula="CuSO4·5H2O">CuSO₄·5H₂O</button>
+          </div>
+        </div>
+
+        <div class="formula-input-row">
+          <div class="formula-input-wrap">
+            <input type="text" id="formulaInput" placeholder="Klik unsur di tabel atau ketik rumus (cth: H2SO4)..." autocomplete="off" spellcheck="false" />
+          </div>
+          <button class="btn" id="backspaceBtn" title="Hapus 1 karakter terakhir">⌫ Hapus</button>
+          <button class="btn btn-danger" id="clearBtn" title="Kosongkan rumus">🗑️ Reset</button>
+        </div>
+
+        <div class="keypad">
+          <span class="keypad-label">Tombol bantu:</span>
+          <button class="key-btn" data-key="(">(</button>
+          <button class="key-btn" data-key=")">)</button>
+          <button class="key-btn" data-key="·" title="Titik hidrat (mis. CuSO4·5H2O)">·</button>
+          <button class="key-btn" data-key="2">2</button>
+          <button class="key-btn" data-key="3">3</button>
+          <button class="key-btn" data-key="4">4</button>
+          <button class="key-btn" data-key="5">5</button>
+          <button class="key-btn" data-key="6">6</button>
+          <button class="key-btn" data-key="7">7</button>
+          <button class="key-btn" data-key="8">8</button>
+          <button class="key-btn" data-key="9">9</button>
+          <button class="key-btn" data-key="0">0</button>
+          <button class="key-btn" data-key="1">1</button>
+          <button class="btn btn-primary" id="copyBtn" style="margin-left:auto; padding: 5px 12px; font-size: 0.8rem;">📋 Salin Hasil</button>
+        </div>
+
+        <div class="formatted-preview">
+          <div>
+            <div style="font-size: 0.74rem; font-weight: 700; color: #475569; text-transform: uppercase;">Rumus Senyawa</div>
+            <div class="formula-pretty" id="formulaPretty">—</div>
+          </div>
+          <div class="mr-result-box">
+            <div class="mr-label">Total Massa Molekul Relatif (Mr)</div>
+            <div>
+              <span class="mr-value" id="mrValue">0</span>
+              <span class="mr-unit">g/mol (sma)</span>
+            </div>
+          </div>
+        </div>
+        <div class="status-msg" id="statusMsg"></div>
+      </div>
+
+      <!-- Detail Unsur & Rincian Mr -->
+      <div class="card breakdown-card">
+        <div class="element-detail-banner" id="detailBanner">
+          <div class="detail-badge cat-nonlogam" id="detailBadge">
+            <span class="num">1</span>
+            <span class="sym">H</span>
+          </div>
+          <div class="detail-info">
+            <h3 id="detailTitle">Hidrogen (H)</h3>
+            <p id="detailMeta">Nomor Atom: 1 • Massa Atom (Ar): 1.008 • Nonlogam</p>
+          </div>
+        </div>
+
+        <div class="breakdown-table-wrap">
+          <table class="breakdown" id="breakdownTable">
+            <thead>
+              <tr>
+                <th>Unsur</th>
+                <th>Jumlah</th>
+                <th>Ar</th>
+                <th>Subtotal</th>
+                <th>% Massa</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownBody">
+              <tr>
+                <td colspan="5" class="empty-breakdown">Belum ada unsur dipilih. Klik unsur pada tabel periodik di bawah.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Legend -->
+    <div class="legend" id="legend"></div>
+
+    <!-- Periodic Table -->
+    <section class="ptable-wrapper">
+      <div class="ptable" id="ptable"></div>
+    </section>
+
+    <footer>
+      Tip: Mengklik unsur yang sama berturut-turut akan otomatis menambah indeksnya (mis. klik <strong>H</strong>, <strong>H</strong>, <strong>O</strong> → <strong>H₂O</strong>). Data massa atom mengacu pada standar IUPAC.
+    </footer>
+  </div>
+
+  <script>
+    const CATEGORIES = {
+      'alkali': { label: 'Logam Alkali', color: '#fca5a5', cls: 'cat-alkali' },
+      'alkali-tanah': { label: 'Logam Alkali Tanah', color: '#fdba74', cls: 'cat-alkali-tanah' },
+      'logam-transisi': { label: 'Logam Transisi', color: '#93c5fd', cls: 'cat-logam-transisi' },
+      'pascatransisi': { label: 'Logam Pascatransisi', color: '#a5b4fc', cls: 'cat-pascatransisi' },
+      'metaloid': { label: 'Metaloid', color: '#5eead4', cls: 'cat-metaloid' },
+      'nonlogam': { label: 'Nonlogam', color: '#86efac', cls: 'cat-nonlogam' },
+      'halogen': { label: 'Halogen', color: '#fde047', cls: 'cat-halogen' },
+      'gas-mulia': { label: 'Gas Mulia', color: '#d8b4fe', cls: 'cat-gas-mulia' },
+      'lantanida': { label: 'Lantanida', color: '#f9a8d4', cls: 'cat-lantanida' },
+      'aktinida': { label: 'Aktinida', color: '#fda4af', cls: 'cat-aktinida' },
+      'tak-diketahui': { label: 'Belum Diketahui', color: '#cbd5e1', cls: 'cat-tak-diketahui' }
+    };
+
+    // Data 118 Unsur: [nomorAtom, lambang, namaIndonesia, massaAtom, row, col, kategori]
+    const RAW_ELEMENTS = [
+      [1, 'H', 'Hidrogen', 1.008, 1, 1, 'nonlogam'],
+      [2, 'He', 'Helium', 4.0026, 1, 18, 'gas-mulia'],
+      [3, 'Li', 'Litium', 6.94, 2, 1, 'alkali'],
+      [4, 'Be', 'Berilium', 9.0122, 2, 2, 'alkali-tanah'],
+      [5, 'B', 'Boron', 10.81, 2, 13, 'metaloid'],
+      [6, 'C', 'Karbon', 12.011, 2, 14, 'nonlogam'],
+      [7, 'N', 'Nitrogen', 14.007, 2, 15, 'nonlogam'],
+      [8, 'O', 'Oksigen', 15.999, 2, 16, 'nonlogam'],
+      [9, 'F', 'Fluor', 18.998, 2, 17, 'halogen'],
+      [10, 'Ne', 'Neon', 20.180, 2, 18, 'gas-mulia'],
+      [11, 'Na', 'Natrium', 22.990, 3, 1, 'alkali'],
+      [12, 'Mg', 'Magnesium', 24.305, 3, 2, 'alkali-tanah'],
+      [13, 'Al', 'Aluminium', 26.982, 3, 13, 'pascatransisi'],
+      [14, 'Si', 'Silikon', 28.085, 3, 14, 'metaloid'],
+      [15, 'P', 'Fosfor', 30.974, 3, 15, 'nonlogam'],
+      [16, 'S', 'Belerang', 32.06, 3, 16, 'nonlogam'],
+      [17, 'Cl', 'Klorin', 35.45, 3, 17, 'halogen'],
+      [18, 'Ar', 'Argon', 39.948, 3, 18, 'gas-mulia'],
+      [19, 'K', 'Kalium', 39.098, 4, 1, 'alkali'],
+      [20, 'Ca', 'Kalsium', 40.078, 4, 2, 'alkali-tanah'],
+      [21, 'Sc', 'Skandium', 44.956, 4, 3, 'logam-transisi'],
+      [22, 'Ti', 'Titanium', 47.867, 4, 4, 'logam-transisi'],
+      [23, 'V', 'Vanadium', 50.942, 4, 5, 'logam-transisi'],
+      [24, 'Cr', 'Kromium', 51.996, 4, 6, 'logam-transisi'],
+      [25, 'Mn', 'Mangan', 54.938, 4, 7, 'logam-transisi'],
+      [26, 'Fe', 'Besi', 55.845, 4, 8, 'logam-transisi'],
+      [27, 'Co', 'Kobalt', 58.933, 4, 9, 'logam-transisi'],
+      [28, 'Ni', 'Nikel', 58.693, 4, 10, 'logam-transisi'],
+      [29, 'Cu', 'Tembaga', 63.546, 4, 11, 'logam-transisi'],
+      [30, 'Zn', 'Seng', 65.38, 4, 12, 'logam-transisi'],
+      [31, 'Ga', 'Galium', 69.723, 4, 13, 'pascatransisi'],
+      [32, 'Ge', 'Germanium', 72.630, 4, 14, 'metaloid'],
+      [33, 'As', 'Arsenik', 74.922, 4, 15, 'metaloid'],
+      [34, 'Se', 'Selenium', 78.971, 4, 16, 'nonlogam'],
+      [35, 'Br', 'Bromin', 79.904, 4, 17, 'halogen'],
+      [36, 'Kr', 'Kripton', 83.798, 4, 18, 'gas-mulia'],
+      [37, 'Rb', 'Rubidium', 85.468, 5, 1, 'alkali'],
+      [38, 'Sr', 'Stronsium', 87.62, 5, 2, 'alkali-tanah'],
+      [39, 'Y', 'Itrium', 88.906, 5, 3, 'logam-transisi'],
+      [40, 'Zr', 'Zirkonium', 91.224, 5, 4, 'logam-transisi'],
+      [41, 'Nb', 'Niobium', 92.906, 5, 5, 'logam-transisi'],
+      [42, 'Mo', 'Molibdenum', 95.95, 5, 6, 'logam-transisi'],
+      [43, 'Tc', 'Teknesium', 98, 5, 7, 'logam-transisi'],
+      [44, 'Ru', 'Rutenium', 101.07, 5, 8, 'logam-transisi'],
+      [45, 'Rh', 'Rodium', 102.91, 5, 9, 'logam-transisi'],
+      [46, 'Pd', 'Paladium', 106.42, 5, 10, 'logam-transisi'],
+      [47, 'Ag', 'Perak', 107.87, 5, 11, 'logam-transisi'],
+      [48, 'Cd', 'Kadmium', 112.41, 5, 12, 'logam-transisi'],
+      [49, 'In', 'Indium', 114.82, 5, 13, 'pascatransisi'],
+      [50, 'Sn', 'Timah', 118.71, 5, 14, 'pascatransisi'],
+      [51, 'Sb', 'Antimon', 121.76, 5, 15, 'metaloid'],
+      [52, 'Te', 'Telurium', 127.60, 5, 16, 'metaloid'],
+      [53, 'I', 'Iodin', 126.90, 5, 17, 'halogen'],
+      [54, 'Xe', 'Xenon', 131.29, 5, 18, 'gas-mulia'],
+      [55, 'Cs', 'Sesium', 132.91, 6, 1, 'alkali'],
+      [56, 'Ba', 'Barium', 137.33, 6, 2, 'alkali-tanah'],
+      [57, 'La', 'Lantanum', 138.91, 9, 4, 'lantanida'],
+      [58, 'Ce', 'Serium', 140.12, 9, 5, 'lantanida'],
+      [59, 'Pr', 'Praseodimium', 140.91, 9, 6, 'lantanida'],
+      [60, 'Nd', 'Neodimium', 144.24, 9, 7, 'lantanida'],
+      [61, 'Pm', 'Prometium', 145, 9, 8, 'lantanida'],
+      [62, 'Sm', 'Samarium', 150.36, 9, 9, 'lantanida'],
+      [63, 'Eu', 'Europium', 151.96, 9, 10, 'lantanida'],
+      [64, 'Gd', 'Gadolinium', 157.25, 9, 11, 'lantanida'],
+      [65, 'Tb', 'Terbium', 158.93, 9, 12, 'lantanida'],
+      [66, 'Dy', 'Disprosium', 162.50, 9, 13, 'lantanida'],
+      [67, 'Ho', 'Holmium', 164.93, 9, 14, 'lantanida'],
+      [68, 'Er', 'Erbium', 167.26, 9, 15, 'lantanida'],
+      [69, 'Tm', 'Tulium', 168.93, 9, 16, 'lantanida'],
+      [70, 'Yb', 'Iterbium', 173.05, 9, 17, 'lantanida'],
+      [71, 'Lu', 'Lutesium', 174.97, 9, 18, 'lantanida'],
+      [72, 'Hf', 'Hafnium', 178.49, 6, 4, 'logam-transisi'],
+      [73, 'Ta', 'Tantalum', 180.95, 6, 5, 'logam-transisi'],
+      [74, 'W', 'Wolfram', 183.84, 6, 6, 'logam-transisi'],
+      [75, 'Re', 'Renium', 186.21, 6, 7, 'logam-transisi'],
+      [76, 'Os', 'Osmium', 190.23, 6, 8, 'logam-transisi'],
+      [77, 'Ir', 'Iridium', 192.22, 6, 9, 'logam-transisi'],
+      [78, 'Pt', 'Platina', 195.08, 6, 10, 'logam-transisi'],
+      [79, 'Au', 'Emas', 196.97, 6, 11, 'logam-transisi'],
+      [80, 'Hg', 'Raksa', 200.59, 6, 12, 'logam-transisi'],
+      [81, 'Tl', 'Talium', 204.38, 6, 13, 'pascatransisi'],
+      [82, 'Pb', 'Timbal', 207.2, 6, 14, 'pascatransisi'],
+      [83, 'Bi', 'Bismut', 208.98, 6, 15, 'pascatransisi'],
+      [84, 'Po', 'Polonium', 209, 6, 16, 'pascatransisi'],
+      [85, 'At', 'Astatin', 210, 6, 17, 'halogen'],
+      [86, 'Rn', 'Radon', 222, 6, 18, 'gas-mulia'],
+      [87, 'Fr', 'Fransium', 223, 7, 1, 'alkali'],
+      [88, 'Ra', 'Radium', 226, 7, 2, 'alkali-tanah'],
+      [89, 'Ac', 'Aktinium', 227, 10, 4, 'aktinida'],
+      [90, 'Th', 'Torium', 232.04, 10, 5, 'aktinida'],
+      [91, 'Pa', 'Protaktinium', 231.04, 10, 6, 'aktinida'],
+      [92, 'U', 'Uranium', 238.03, 10, 7, 'aktinida'],
+      [93, 'Np', 'Neptunium', 237, 10, 8, 'aktinida'],
+      [94, 'Pu', 'Plutonium', 244, 10, 9, 'aktinida'],
+      [95, 'Am', 'Amerisium', 243, 10, 10, 'aktinida'],
+      [96, 'Cm', 'Kurium', 247, 10, 11, 'aktinida'],
+      [97, 'Bk', 'Berkelium', 247, 10, 12, 'aktinida'],
+      [98, 'Cf', 'Kalifornium', 251, 10, 13, 'aktinida'],
+      [99, 'Es', 'Einsteinium', 252, 10, 14, 'aktinida'],
+      [100, 'Fm', 'Fermium', 257, 10, 15, 'aktinida'],
+      [101, 'Md', 'Mendelevium', 258, 10, 16, 'aktinida'],
+      [102, 'No', 'Nobelium', 259, 10, 17, 'aktinida'],
+      [103, 'Lr', 'Lawrensium', 266, 10, 18, 'aktinida'],
+      [104, 'Rf', 'Ruterfordium', 267, 7, 4, 'logam-transisi'],
+      [105, 'Db', 'Dubnium', 268, 7, 5, 'logam-transisi'],
+      [106, 'Sg', 'Seaborgium', 269, 7, 6, 'logam-transisi'],
+      [107, 'Bh', 'Bohrium', 270, 7, 7, 'logam-transisi'],
+      [108, 'Hs', 'Hasium', 277, 7, 8, 'logam-transisi'],
+      [109, 'Mt', 'Meitnerium', 278, 7, 9, 'tak-diketahui'],
+      [110, 'Ds', 'Darmstadtium', 281, 7, 10, 'tak-diketahui'],
+      [111, 'Rg', 'Roentgenium', 282, 7, 11, 'tak-diketahui'],
+      [112, 'Cn', 'Kopernisium', 285, 7, 12, 'tak-diketahui'],
+      [113, 'Nh', 'Nihonium', 286, 7, 13, 'tak-diketahui'],
+      [114, 'Fl', 'Flerovium', 289, 7, 14, 'tak-diketahui'],
+      [115, 'Mc', 'Moskovium', 290, 7, 15, 'tak-diketahui'],
+      [116, 'Lv', 'Livermorium', 293, 7, 16, 'tak-diketahui'],
+      [117, 'Ts', 'Tenesin', 294, 7, 17, 'tak-diketahui'],
+      [118, 'Og', 'Oganeson', 294, 7, 18, 'tak-diketahui']
+    ];
+
+    // Pembulatan Ar populer pada buku kimia SMA Indonesia
+    const SCHOOL_ROUNDED_AR = {
+      Cl: 35.5,
+      Cu: 63.5
+    };
+
+    const ELEMENTS = RAW_ELEMENTS.map(([number, symbol, name, mass, row, col, category]) => ({
+      number, symbol, name, mass, row, col, category
+    }));
+
+    const ELEMENT_MAP = Object.fromEntries(ELEMENTS.map(el => [el.symbol, el]));
+
+    // State
+    let activeCategoryFilter = null;
+    let cellMap = {};
+
+    // DOM Elements
+    const ptableEl = document.getElementById('ptable');
+    const legendEl = document.getElementById('legend');
+    const formulaInput = document.getElementById('formulaInput');
+    const formulaPretty = document.getElementById('formulaPretty');
+    const mrValueEl = document.getElementById('mrValue');
+    const statusMsg = document.getElementById('statusMsg');
+    const breakdownBody = document.getElementById('breakdownBody');
+    const searchInput = document.getElementById('searchInput');
+    const roundToggle = document.getElementById('roundToggle');
+
+    // Detail banner DOM
+    const detailBadge = document.getElementById('detailBadge');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailMeta = document.getElementById('detailMeta');
+
+    function getMass(el) {
+      if (!roundToggle.checked) return el.mass;
+      if (SCHOOL_ROUNDED_AR[el.symbol] !== undefined) return SCHOOL_ROUNDED_AR[el.symbol];
+      return Math.round(el.mass);
+    }
+
+    function formatNumber(num) {
+      return Number(num.toFixed(3)).toString();
+    }
+
+    // Build Legend
+    function renderLegend() {
+      legendEl.innerHTML = '';
+      Object.entries(CATEGORIES).forEach(([key, info]) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = `legend-item ${info.cls}`;
+        item.dataset.cat = key;
+        item.innerHTML = `<span class="legend-dot" style="background:${info.color}; border:1px solid rgba(0,0,0,0.2)"></span>${info.label}`;
+        item.addEventListener('click', () => {
+          activeCategoryFilter = activeCategoryFilter === key ? null : key;
+          updateLegendAndTableFilter();
+        });
+        legendEl.appendChild(item);
+      });
+    }
+
+    // Build Periodic Table
+    function renderPeriodicTable() {
+      ptableEl.innerHTML = '';
+      cellMap = {};
+
+      // Placeholders for 57-71 & 89-103
+      const lanthPlaceholder = document.createElement('div');
+      lanthPlaceholder.className = 'series-placeholder';
+      lanthPlaceholder.style.gridRow = '6';
+      lanthPlaceholder.style.gridColumn = '3';
+      lanthPlaceholder.innerHTML = '<span>57–71</span><span style="font-size:0.58rem">Lantanida</span>';
+      ptableEl.appendChild(lanthPlaceholder);
+
+      const actPlaceholder = document.createElement('div');
+      actPlaceholder.className = 'series-placeholder';
+      actPlaceholder.style.gridRow = '7';
+      actPlaceholder.style.gridColumn = '3';
+      actPlaceholder.innerHTML = '<span>89–103</span><span style="font-size:0.58rem">Aktinida</span>';
+      ptableEl.appendChild(actPlaceholder);
+
+      const lanthLabel = document.createElement('div');
+      lanthLabel.className = 'series-label';
+      lanthLabel.style.gridRow = '9';
+      lanthLabel.textContent = 'Lantanida (57–71)';
+      ptableEl.appendChild(lanthLabel);
+
+      const actLabel = document.createElement('div');
+      actLabel.className = 'series-label';
+      actLabel.style.gridRow = '10';
+      actLabel.textContent = 'Aktinida (89–103)';
+      ptableEl.appendChild(actLabel);
+
+      // Render 118 element cells
+      ELEMENTS.forEach(el => {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `el-cell ${CATEGORIES[el.category].cls}`;
+        cell.style.gridRow = el.row;
+        cell.style.gridColumn = el.col;
+        cell.title = `${el.number} - ${el.name} (${el.symbol}) | Ar: ${getMass(el)}`;
+
+        cell.innerHTML = `
+          <div class="el-top">
+            <span class="el-num">${el.number}</span>
+            <span class="el-mass" data-mass-for="${el.symbol}">${getMass(el)}</span>
+          </div>
+          <div class="el-sym">${el.symbol}</div>
+          <div class="el-name">${el.name}</div>
+        `;
+
+        cell.addEventListener('mouseenter', () => showElementDetail(el));
+        cell.addEventListener('click', () => {
+          showElementDetail(el);
+          addElementToFormula(el.symbol);
+        });
+
+        cellMap[el.symbol] = cell;
+        ptableEl.appendChild(cell);
+      });
+    }
+
+    function refreshDisplayedMasses() {
+      ELEMENTS.forEach(el => {
+        const massEl = cellMap[el.symbol]?.querySelector(`[data-mass-for="${el.symbol}"]`);
+        if (massEl) massEl.textContent = getMass(el);
+        if (cellMap[el.symbol]) {
+          cellMap[el.symbol].title = `${el.number} - ${el.name} (${el.symbol}) | Ar: ${getMass(el)}`;
+        }
+      });
+    }
+
+    function showElementDetail(el) {
+      detailBadge.className = `detail-badge ${CATEGORIES[el.category].cls}`;
+      detailBadge.innerHTML = `<span class="num">${el.number}</span><span class="sym">${el.symbol}</span>`;
+      detailTitle.textContent = `${el.name} (${el.symbol})`;
+      detailMeta.textContent = `Nomor Atom: ${el.number} • Massa Atom (Ar): ${getMass(el)} • ${CATEGORIES[el.category].label}`;
+    }
+
+    // Add clicked element smartly (auto-combines consecutive identical symbols)
+    function addElementToFormula(symbol) {
+      let val = formulaInput.value.trim();
+      const match = val.match(/([A-Z][a-z]?)(\d*)$/);
+      if (match && match[1] === symbol) {
+        const currentCount = match[2] ? parseInt(match[2], 10) : 1;
+        val = val.slice(0, match.index) + symbol + (currentCount + 1);
+      } else {
+        val += symbol;
+      }
+      formulaInput.value = val;
+      calculateAndRender();
+    }
+
+    // Normalize unicode subscripts to standard digits
+    function normalizeFormula(str) {
+      const subMap = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9' };
+      return str.replace(/[₀-₉]/g, ch => subMap[ch] || ch).replace(/\s+/g, '');
+    }
+
+    // Format pretty chemical formula with HTML subscripts
+    function formatPrettyFormula(raw) {
+      if (!raw) return '—';
+      let clean = normalizeFormula(raw);
+      // Format digits after symbols, ) or ] as subscripts, but keep hydrate leading multipliers normal (e.g. ·5H2O)
+      const parts = clean.split(/([·.*])/);
+      return parts.map((part, idx) => {
+        if (part === '·' || part === '.' || part === '*') return '·';
+        let prefix = '';
+        let body = part;
+        if (idx > 0 && /^\d+/.test(part)) {
+          const m = part.match(/^(\d+)(.*)$/);
+          prefix = m[1];
+          body = m[2];
+        }
+        const escapedBody = body
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/([A-Za-z\)\]])(\d+)/g, '$1<sub>$2</sub>');
+        return prefix + escapedBody;
+      }).join('');
+    }
+
+    // Parse chemical formula with parentheses, brackets, and hydrate dots
+    function parseFormula(raw) {
+      const clean = normalizeFormula(raw);
+      if (!clean) return { counts: {}, warnings: [], errors: [] };
+
+      const totalCounts = {};
+      const warnings = [];
+      const errors = [];
+
+      const segments = clean.split(/[·.*]/);
+
+      segments.forEach((seg, segIdx) => {
+        if (!seg) return;
+
+        let pos = 0;
+        let segMultiplier = 1;
+
+        // Check leading stoichiometric/hydrate multiplier (e.g. 5H2O after dot, or leading 2H2O)
+        const leadNum = seg.match(/^(\d+)/);
+        if (leadNum) {
+          segMultiplier = parseInt(leadNum[1], 10);
+          pos = leadNum[1].length;
+        }
+
+        const stack = [{}];
+
+        while (pos < seg.length) {
+          const ch = seg[pos];
+
+          if (ch === '(' || ch === '[') {
+            stack.push({});
+            pos++;
+          } else if (ch === ')' || ch === ']') {
+            if (stack.length === 1) {
+              errors.push(`Tanda kurung tutup '${ch}' berlebih.`);
+              pos++;
+              continue;
+            }
+            pos++;
+            const numMatch = seg.slice(pos).match(/^(\d+)/);
+            const mult = numMatch ? parseInt(numMatch[1], 10) : 1;
+            if (numMatch) pos += numMatch[1].length;
+
+            const popped = stack.pop();
+            const top = stack[stack.length - 1];
+            for (const [sym, cnt] of Object.entries(popped)) {
+              top[sym] = (top[sym] || 0) + cnt * mult;
+            }
+          } else if (/[A-Z]/.test(ch)) {
+            const symMatch = seg.slice(pos).match(/^([A-Z][a-z]?)/);
+            const sym = symMatch[1];
+            pos += sym.length;
+
+            const numMatch = seg.slice(pos).match(/^(\d+)/);
+            const count = numMatch ? parseInt(numMatch[1], 10) : 1;
+            if (numMatch) pos += numMatch[1].length;
+
+            if (!ELEMENT_MAP[sym]) {
+              errors.push(`Lambang unsur '${sym}' tidak dikenali.`);
+            } else {
+              const top = stack[stack.length - 1];
+              top[sym] = (top[sym] || 0) + count;
+            }
+          } else if (/[a-z]/.test(ch)) {
+            errors.push(`Penulisan huruf kecil '${ch}' tidak valid tanpa huruf kapital di depannya.`);
+            pos++;
+          } else if (/\d/.test(ch)) {
+            errors.push(`Angka '${ch}' harus mengikuti lambang unsur atau kurung tutup.`);
+            pos++;
+          } else {
+            errors.push(`Karakter '${ch}' tidak dikenali.`);
+            pos++;
+          }
+        }
+
+        if (stack.length > 1) {
+          warnings.push('Ada tanda kurung buka "(" yang belum ditutup (dihitung sementara dengan indeks 1).');
+          while (stack.length > 1) {
+            const popped = stack.pop();
+            const top = stack[stack.length - 1];
+            for (const [sym, cnt] of Object.entries(popped)) {
+              top[sym] = (top[sym] || 0) + cnt;
+            }
+          }
+        }
+
+        for (const [sym, cnt] of Object.entries(stack[0])) {
+          totalCounts[sym] = (totalCounts[sym] || 0) + cnt * segMultiplier;
+        }
+      });
+
+      return { counts: totalCounts, warnings, errors };
+    }
+
+    function calculateAndRender() {
+      const raw = formulaInput.value;
+      formulaPretty.innerHTML = formatPrettyFormula(raw);
+
+      const { counts, warnings, errors } = parseFormula(raw);
+
+      // Update badges on periodic table
+      Object.values(cellMap).forEach(cell => {
+        const oldBadge = cell.querySelector('.el-count-badge');
+        if (oldBadge) oldBadge.remove();
+      });
+
+      let totalMr = 0;
+      const rows = [];
+
+      Object.entries(counts).forEach(([sym, count]) => {
+        if (count <= 0) return;
+        const el = ELEMENT_MAP[sym];
+        if (!el) return;
+        const ar = getMass(el);
+        const subtotal = count * ar;
+        totalMr += subtotal;
+        rows.push({ el, count, ar, subtotal });
+
+        // Add count badge on table cell
+        const cell = cellMap[sym];
+        if (cell) {
+          const badge = document.createElement('span');
+          badge.className = 'el-count-badge';
+          badge.textContent = count;
+          cell.appendChild(badge);
+        }
+      });
+
+      mrValueEl.textContent = totalMr > 0 ? formatNumber(totalMr) : '0';
+
+      // Status messages
+      if (errors.length > 0) {
+        statusMsg.className = 'status-msg status-err';
+        statusMsg.textContent = '⚠️ ' + errors[0];
+      } else if (warnings.length > 0) {
+        statusMsg.className = 'status-msg status-warn';
+        statusMsg.textContent = 'ℹ️ ' + warnings[0];
+      } else {
+        statusMsg.className = 'status-msg';
+        statusMsg.textContent = '';
+      }
+
+      // Render Breakdown Table
+      if (rows.length === 0) {
+        breakdownBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-breakdown">Belum ada unsur dipilih. Klik unsur pada tabel periodik di bawah.</td>
+          </tr>
+        `;
+      } else {
+        breakdownBody.innerHTML = rows.map(r => {
+          const pct = totalMr > 0 ? ((r.subtotal / totalMr) * 100).toFixed(2) : '0.00';
+          return `
+            <tr>
+              <td><strong>${r.el.symbol}</strong> <span style="color:#64748b; font-size:0.78rem;">(${r.el.name})</span></td>
+              <td><strong>${r.count}</strong></td>
+              <td>${r.ar}</td>
+              <td><strong>${formatNumber(r.subtotal)}</strong></td>
+              <td>${pct}%</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function updateLegendAndTableFilter() {
+      const q = searchInput.value.trim().toLowerCase();
+
+      // Legend active state
+      legendEl.querySelectorAll('.legend-item').forEach(item => {
+        if (!activeCategoryFilter || item.dataset.cat === activeCategoryFilter) {
+          item.classList.remove('inactive');
+        } else {
+          item.classList.add('inactive');
+        }
+      });
+
+      // Cells highlight/dim
+      ELEMENTS.forEach(el => {
+        const cell = cellMap[el.symbol];
+        if (!cell) return;
+
+        const matchesCategory = !activeCategoryFilter || el.category === activeCategoryFilter;
+        const matchesSearch = !q ||
+          el.name.toLowerCase().includes(q) ||
+          el.symbol.toLowerCase().includes(q) ||
+          String(el.number) === q;
+
+        cell.classList.toggle('dimmed', !(matchesCategory && matchesSearch));
+        cell.classList.toggle('highlighted', Boolean(q && matchesSearch));
+      });
+    }
+
+    // Event Listeners
+    formulaInput.addEventListener('input', calculateAndRender);
+
+    document.getElementById('backspaceBtn').addEventListener('click', () => {
+      const val = formulaInput.value;
+      if (!val) return;
+      formulaInput.value = val.slice(0, -1);
+      calculateAndRender();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      formulaInput.value = '';
+      calculateAndRender();
+      formulaInput.focus();
+    });
+
+    document.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        formulaInput.value = btn.dataset.formula;
+        calculateAndRender();
+      });
+    });
+
+    document.querySelectorAll('.key-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        formulaInput.value += btn.dataset.key;
+        calculateAndRender();
+      });
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const text = formulaInput.value.trim();
+      const mr = mrValueEl.textContent;
+      if (!text || mr === '0') return;
+      const copyStr = `Mr ${text} = ${mr} g/mol`;
+      try {
+        await navigator.clipboard.writeText(copyStr);
+        const btn = document.getElementById('copyBtn');
+        const oldText = btn.textContent;
+        btn.textContent = '✅ Tersalin!';
+        setTimeout(() => { btn.textContent = oldText; }, 1500);
+      } catch {
+        alert(copyStr);
+      }
+    });
+
+    searchInput.addEventListener('input', updateLegendAndTableFilter);
+
+    roundToggle.addEventListener('change', () => {
+      refreshDisplayedMasses();
+      calculateAndRender();
+    });
+
+    // Init
+    renderLegend();
+    renderPeriodicTable();
+    calculateAndRender();
+  </script>
+</body>
+</html>
