@@ -33,7 +33,7 @@ jobs:
           cat << 'EOF' > capacitor.config.json
           {
             "appId": "com.kimia.kalkulatormr",
-            "appName": "Kalkulator Mr",
+            "appName": "Mr Calculator",
             "webDir": "www"
           }
           EOF
